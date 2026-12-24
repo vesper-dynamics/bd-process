@@ -1,0 +1,60 @@
+[workspace]
+members = []
+resolver = "3"
+
+[workspace.package]
+version = "0.5.0-dev"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+bd-ui = { version = "=0.5.0-dev", path = "../bd-ui" }
+bd-theme = { version = "=0.5.0-dev", path = "../bd-theme" }
+bd-terminal = { version = "=0.5.0-dev", path = "../bd-terminal" }
+bd-cli = { version = "=0.5.0-dev", path = "../bd-cli" }
+bd-search = { version = "=0.5.0-dev", path = "../bd-search" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+
+[package]
+name = "bd-process"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Read-only Linux process snapshots and bdprocess"
+
+[lints]
+workspace = true
+
+[features]
+default = ["tui"]
+tui = ["dep:bd-theme", "dep:bd-ui", "dep:bd-terminal"]
+
+[dependencies]
+bd-ui = { workspace = true, optional = true }
+bd-theme = { workspace = true, optional = true }
+bd-terminal = { workspace = true, features = ["signals"], optional = true }
+bd-cli.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+bd-search.workspace = true
+
+[[bin]]
+name = "bdprocess"
+path = "src/main.rs"
+
+[dev-dependencies]
+tempfile.workspace = true

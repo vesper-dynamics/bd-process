@@ -1,0 +1,22 @@
+#!/bin/sh
+# Check this checkout and its declared dependencies without starting a service.
+set -eu
+cd "$(dirname "$0")/.."
+
+cargo fmt --all --check
+cargo check --locked --all-targets
+cargo clippy --locked --all-targets --all-features -- -D warnings
+cargo test --locked --all-features
+RUSTDOCFLAGS="${RUSTDOCFLAGS:-} -D warnings" cargo doc --locked --all-features --no-deps
+cargo run --locked --quiet --example basic
+cargo test --locked --no-default-features --test cli
+cargo build --locked
+python3 scripts/tui-test.py
+
+# Check the generated scripts with each locally available shell.
+for shell in bash zsh fish; do
+    if command -v "$shell" >/dev/null 2>&1; then
+        script=$("${CARGO_TARGET_DIR:-target}/debug/bdprocess" --completions "$shell")
+        printf '%s\n' "$script" | "$shell" -n
+    fi
+done
